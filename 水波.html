@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<title>Enhanced Water Ripple</title>
+<style>
+    body {
+        margin: 0;
+        background: #f0f0f0; /* 淡灰背景 */
+        overflow: hidden;
+    }
+    svg {
+        width: 100vw;
+        height: 100vh;
+        display: block;
+    }
+</style>
+</head>
+<body>
+
+<svg id="svg"></svg>
+
+<script>
+// 取得 SVG
+let svg = document.getElementById("svg");
+
+// ---- 產生單一水波 ----
+function createRipple(cx, cy, maxR = 220) {  // 更大的擴散半徑
+    let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("fill", "none");
+    circle.setAttribute("stroke", "#5dade2");        // 淡藍色
+    circle.setAttribute("stroke-width", 2);          // 稍微粗一點比較有水感
+    svg.appendChild(circle);
+
+    let r = 1;
+
+    function animate() {
+        r += 1.0;  // 波紋之間間隔更大 → 速度略快
+        circle.setAttribute("r", r);
+
+        // 越大越淡 → 更水波感
+        circle.setAttribute("stroke-opacity", Math.max(0, 1 - r / maxR));
+
+        if (r > maxR) {
+            circle.remove();  // 滑鼠/互動波在結尾消失
+            return;
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
+
+// ---- 固定水波中心（背景水面） ----
+// 波紋間距變大 → 只有少量波紋（不會太密集）
+const baseCenters = [
+    [200, 100],
+    [200, 300],
+    [100, 200],
+    [300, 200]
+];
+
+baseCenters.forEach(c => {
+    for (let i = 0; i < 3; i++) {   // 減少數量避免過密
+        setTimeout(() => createRipple(c[0], c[1], 260), i * 1000);
+    }
+});
+
+// ---- 滑鼠跟隨水波 ----
+document.addEventListener("mousemove", e => {
+    let rect = svg.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    let y = e.clientY - rect.top;
+
+    // 滑鼠水波更隨機、視覺豐富
+    let randomMaxR = 180 + Math.random() * 120;  // 180~300 大擴散效果
+
+    createRipple(x, y, randomMaxR);
+});
+
+// ---- 觸控裝置支援 ----
+document.addEventListener("touchmove", e => {
+    let t = e.touches[0];
+    let rect = svg.getBoundingClientRect();
+    let x = t.clientX - rect.left;
+    let y = t.clientY - rect.top;
+
+    let randomMaxR = 180 + Math.random() * 120;
+    createRipple(x, y, randomMaxR);
+});
+</script>
+
+</body>
+</html>
